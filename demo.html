@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product List</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #333;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1 style="text-align: center;">Product List</h1>
+    <h3 id="rate-display" style="text-align: center;">Current Rate: Loading...</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Sr. No.</th>
+                <th>Title</th>
+                <th>Image</th>
+                <th>Category</th>
+                <th>Rating</th>
+                <th>Price (INR)</th>
+                <th>Stock</th>
+                <th>Cart</th>
+            </tr>
+        </thead>
+        <tbody id="product-table-body">
+            <tr>
+                <td colspan="8">Loading data...</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <script>
+        let currentRate = 83.5;
+
+        // Method to convert and get price in Rupees
+        function getPrice(dollarPrice) {
+            let inrPrice = (dollarPrice * currentRate).toFixed(2);
+            return `₹${inrPrice}`;
+        }
+
+        //function to add products into cart
+        function addToCart(productId, productName) {
+            let quantity = document.getElementById(`qty-${productId}`).value;
+            alert(`added ${quantity} item(s) of "${productName}" to cart!`);
+            console.log(`Added ${quantity} item(s) of "${productName}" to cart!`);
+        }
+
+        // Fetch the current USD to INR exchange rate from API
+        async function fetchExchangeRate() {
+            try {
+                let response = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+                let data = await response.json();
+                currentRate = data.rates.INR;
+                document.getElementById('rate-display').innerText = `Current Rate: 1 USD = ₹${currentRate} INR`;
+            } catch (error) {
+                console.log('Error fetching exchange rate:', error);
+            }
+        }
+
+        // Fetch products from dummyjson and populate the table
+        async function loadProducts() {
+            // 1. Fetch current exchange rate first
+            await fetchExchangeRate();
+
+            // 2. Fetch products
+            let response = await fetch('https://dummyjson.com/products?limit=100');
+            let data = await response.json();
+            let products = data.products.slice(0, 100);
+
+            // 3. Build table rows
+            let rows = '';
+            products.forEach((product, index) => {
+                rows += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${product.title}</td>
+                        <td><img src="${product.thumbnail}" alt="${product.title}"></td>
+                        <td>${product.category}</td>
+                        <td>${product.rating}</td>
+                        <td>${getPrice(product.price)}</td>
+                        <td>${product.stock}</td>
+                        <td>
+                            <input type="number" id="qty-${product.id}" value="0" min="0" 
+                            max="${product.stock}" style="width: 60px; text-align: center;">
+                            <button style="background-color: #4CAF50; color: white; padding: 5px 10px; border: none; border-radius: 5px; cursor: pointer;" onclick="addToCart('${product.title}')">Add to Cart</button></td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('product-table-body').innerHTML = rows;
+        }
+
+        // Call the main function
+        loadProducts();
+    </script>
+
+</body>
+
+</html>
