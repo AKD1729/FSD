@@ -5,3 +5,4 @@ function App(){
     const div=React.createElement("div",{className:"bookstore"},[...bookstore])
     return div;
 }
+export default App;
